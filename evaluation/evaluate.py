@@ -131,9 +131,10 @@ def match_answer(prediction: Any, ground_truth: Any) -> bool:
     except (ValueError, TypeError):
         pass
 
-    # Normalized coordinate tuple matching e.g. "(7,13)" vs "7, 13"
-    pred_coords = re.findall(r"-?\d+", clean_pred)
-    gt_coords = re.findall(r"-?\d+", clean_gt)
+    # Keep each number intact so "3.5" cannot match the coordinates "(3, 5)".
+    number_pattern = r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+    pred_coords = re.findall(number_pattern, clean_pred)
+    gt_coords = re.findall(number_pattern, clean_gt)
     if pred_coords and gt_coords and pred_coords == gt_coords:
         return True
 

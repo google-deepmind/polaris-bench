@@ -71,7 +71,21 @@ class TestPolarisBench(unittest.TestCase):
         self.assertTrue(match_answer("The answer is: A", "A"))
         self.assertTrue(match_answer("12.0", "12"))
         self.assertTrue(match_answer("(7, 13)", "(7,13)"))
+        self.assertTrue(match_answer("3,5", "(3, 5)"))
+        self.assertTrue(match_answer("26, 2", "26,2"))
+        self.assertTrue(match_answer("[5, 6, 3]", "5,6,3"))
         self.assertFalse(match_answer("A", "B"))
+
+        for prediction, answer in [
+            ("3.5", "(3, 5)"),
+            ("26.2", "26,2"),
+            ("5,6.3", "5,6,3"),
+            ("(3, 5)", "3.5"),
+            (".5", "5"),
+            ("3e5", "(3, 5)"),
+        ]:
+            with self.subTest(prediction=prediction, answer=answer):
+                self.assertFalse(match_answer(prediction, answer))
 
     def test_evaluator_3part_keys(self):
         evaluator = Evaluator(self.loader.data)
